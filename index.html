@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking Fundamentals Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F5;
+  --card:#FFFFFF;
+  --ink:#10263A;
+  --muted:#52677A;
+  --line:#C9D5DF;
+  --cable:#0B5FA5;
+  --cable-soft:#E3EFF9;
+  --ok:#17784A;
+  --ok-soft:#E4F4EB;
+  --bad:#B1352A;
+  --bad-soft:#FBEAE8;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0E1A26; --card:#142435; --ink:#E6EEF5; --muted:#9DB2C4; --line:#2A4156;
+    --cable:#6DB6F2; --cable-soft:#17314A;
+    --ok:#5FD39A; --ok-soft:#12332A; --bad:#FF8E82; --bad-soft:#3A1E1F;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+h1,h2,h3{line-height:1.2;margin:0}
+h1{font-size:2rem;font-weight:600;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px}
+.mono{font-family:var(--mono)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cable);outline-offset:2px}
+
+/* start */
+.start p{color:var(--muted);max-width:56ch}
+.start label{display:block;font-weight:600;margin:22px 0 6px}
+.start input[type=text]{width:100%;max-width:380px;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.start .err{color:var(--bad);min-height:1.5em;margin:6px 0 0;font-size:.92rem}
+
+.btn{border:0;border-radius:6px;padding:11px 20px;font-weight:600;background:var(--cable);color:#fff}
+[data-theme-dark] .btn{color:#06121D}
+@media (prefers-color-scheme:dark){.btn{color:#06121D}}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+/* port strip: one port per question */
+.ports{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none}
+.port{width:30px;height:30px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font:600 .72rem var(--mono);padding:0;position:relative}
+.port.done{background:var(--ink);color:var(--paper)}
+.port.cur{border-color:var(--cable);box-shadow:0 0 0 3px var(--cable-soft)}
+.port.cur.done{background:var(--cable);color:#fff}
+.port.cur::after{content:"";position:absolute;left:50%;bottom:-9px;width:8px;height:3px;background:var(--cable);transform:translateX(-50%)}
+.port.ok{border-color:var(--ok);background:var(--ok);color:#fff}
+.port.no{border-color:var(--bad);background:var(--bad);color:#fff}
+
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.q-prompt{font-size:1.2rem;font-weight:500;margin-bottom:6px}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 16px}
+.exhibit{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cable);border-radius:6px;padding:14px 16px;overflow-x:auto;font:.86rem/1.5 var(--mono);margin:0 0 18px}
+
+fieldset{border:0;margin:0;padding:0}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:9px;cursor:pointer;background:var(--card)}
+.opt:hover{border-color:var(--cable)}
+.opt input{margin-top:.28em;accent-color:var(--cable);width:1.05rem;height:1.05rem;flex:none}
+.opt:has(input:checked){border-color:var(--cable);background:var(--cable-soft)}
+
+.pair{display:grid;grid-template-columns:1fr;gap:6px;border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:9px}
+.pair label{font-weight:500}
+.pair select{font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* results */
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+.score b{font-size:3rem;font-weight:600;letter-spacing:-.02em}
+.score span{color:var(--muted)}
+.status{margin:16px 0 0;padding:11px 14px;border-radius:8px;border:1px solid var(--line);font-size:.93rem}
+.status.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.status.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.status a{color:inherit;font-weight:600}
+.review{margin-top:26px;display:grid;gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;padding:18px 20px}
+.item.ok{border-left-color:var(--ok)}
+.item.no{border-left-color:var(--bad)}
+.verdict{font-weight:600;font-size:.95rem;margin-bottom:6px}
+.item.ok .verdict{color:var(--ok)}
+.item.no .verdict{color:var(--bad)}
+.item h3{font-size:1.02rem;font-weight:500;margin-bottom:10px}
+.row{margin:8px 0;font-size:.95rem}
+.row .k{display:block;color:var(--muted);font-size:.84rem;margin-bottom:2px}
+.row ul{margin:2px 0 0;padding-left:1.2em}
+.why{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:.95rem}
+.why p{margin:0 0 8px}
+.bad-t{color:var(--bad)} .ok-t{color:var(--ok)}
+.actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+
+@media (min-width:600px){
+  .pair{grid-template-columns:1fr 1fr;align-items:center;gap:14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .opt,.port{transition:border-color .12s,background .12s}
+}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+
+<script>
+/* ============================================================
+   CONFIGURATION
+   Results are emailed through Web3Forms (free, no server needed).
+   1. Go to https://web3forms.com and request an access key for
+      chuck.zavos@gwmek.org (the key is emailed to that address).
+   2. Paste the key below. See README.md for details.
+   ============================================================ */
+const CONFIG = {
+  QUIZ_TITLE: "Networking Fundamentals Quiz (Checkpoints 1\u20133)",
+  WEB3FORMS_KEY: "YOUR_ACCESS_KEY_HERE",
+  RECIPIENT: "chuck.zavos@gwmek.org"   // used only for the mailto: fallback
+};
+
+/* ============================================================
+   QUESTIONS
+   type: "single" | "multi" | "match"
+   ============================================================ */
+const QUESTIONS = [
+  {
+    type: "single",
+    prompt: "What allows digital devices to interconnect and transmit data?",
+    options: ["a global positioning sensor", "a network", "a sensor", "a smart phone"],
+    answer: 1,
+    why: "A network is the collection of devices, media, and services that lets digital devices connect to one another and exchange data.",
+    notes: {
+      0: "A GPS sensor only determines location. It does not connect devices to each other.",
+      2: "A sensor collects data, but it needs a network to transmit that data anywhere.",
+      3: "A smart phone is an end device that uses a network. It is not what provides the interconnection."
+    }
+  },
+  {
+    type: "multi", pick: 3,
+    prompt: "Which three devices are considered intermediate devices in a network?",
+    options: ["router", "server", "switch", "workstation", "network printer", "wireless access point"],
+    answer: [0, 2, 5],
+    why: "Intermediate devices connect end devices to the network and to each other. Routers, switches, and wireless access points all do this. Servers, workstations, and printers are end devices because they are the source or destination of data.",
+    notes: {
+      1: "A server is an end device. It is a source or destination of data, not a device that moves data between others.",
+      3: "A workstation is an end device.",
+      4: "A network printer is an end device."
+    }
+  },
+  {
+    type: "multi", pick: 2,
+    prompt: "What two radio frequency bands are used in home wireless LANs?",
+    options: ["9 MHz", "2.4 GHz", "5 GHz", "5 MHz", "900 GHz"],
+    answer: [1, 2],
+    why: "Home Wi-Fi networks operate in the 2.4 GHz and 5 GHz bands. 2.4 GHz reaches farther; 5 GHz is usually faster with less interference.",
+    notes: {
+      0: "9 MHz is far too low. It is not a WLAN band.",
+      3: "5 MHz is far too low. The Wi-Fi band is 5 GHz, which is 1,000 times higher.",
+      4: "900 GHz is far above any Wi-Fi band."
+    }
+  },
+  {
+    type: "match",
+    prompt: "Match the TCP/IP model layer to the function.",
+    items: ["network access", "transport", "application", "internet"],
+    choices: [
+      "determines the best path to forward data through the network.",
+      "represents data to the user, data encoding, and dialog control.",
+      "controls hardware devices and media that make up the network.",
+      "supports communication between diverse devices across networks."
+    ],
+    answer: [2, 3, 1, 0],
+    why: "Each TCP/IP layer has one job: network access handles hardware and media, internet handles addressing and routing, transport handles conversations between devices, and application handles what the user sees and how data is formatted.",
+    itemNotes: [
+      "The network access layer covers the hardware and media (NICs, cables, wireless) that make up the network.",
+      "The transport layer (TCP/UDP) supports communication between diverse devices across networks.",
+      "The application layer represents data to the user, including encoding and dialog control.",
+      "The internet layer (IP) determines the best path to forward data through the network."
+    ]
+  },
+  {
+    type: "match",
+    prompt: "Match the protocol function to the description, taking into consideration that a network client is visiting a web site.",
+    items: [
+      "preparing packets to be transmitted over the network media",
+      "managing the individual conversations between web servers and web clients",
+      "governing the way a web server and a web client interact",
+      "taking the segments from transport protocol, encapsulating them into packets, and assigning them with appropriate addresses"
+    ],
+    choices: ["application protocol", "internet protocol", "network access protocol", "transport protocol"],
+    answer: [2, 3, 0, 1],
+    why: "Think of the layers from the bottom up: network access puts bits on the media, internet adds IP addresses to packets, transport (TCP) manages each conversation, and application (HTTP) defines how the web client and server talk.",
+    itemNotes: [
+      "A network access protocol (such as Ethernet) prepares the data to travel over the physical media.",
+      "A transport protocol (such as TCP) manages each individual conversation between client and server.",
+      "An application protocol (such as HTTP) governs how the web server and web client interact.",
+      "An internet protocol (IP) encapsulates segments into packets and assigns source and destination addresses."
+    ]
+  },
+  {
+    type: "multi", pick: 2,
+    prompt: "A network technician is researching the use of fiber optic cabling in a new technology center. Which two issues should be considered before implementing fiber optic media?",
+    options: [
+      "Fiber optic provides higher data capacity but is more expensive than copper cabling.",
+      "Fiber optic cabling is susceptible to loss of signal due to RFI.",
+      "Fiber optic cable is able to withstand rough handling.",
+      "Fiber optic cabling requires different termination and splicing expertise from what copper cabling requires.",
+      "Fiber optic cabling requires specific grounding to be immune to EMI."
+    ],
+    answer: [0, 3],
+    why: "Fiber trades higher cost for higher capacity, and it needs specialized skills and tools to terminate and splice. Because it carries light instead of electricity, it does not suffer from RFI/EMI and needs no grounding.",
+    notes: {
+      1: "Fiber carries light, not electrical signals, so radio frequency interference (RFI) does not affect it.",
+      2: "Fiber is more fragile than copper and does not tolerate rough handling well.",
+      4: "Fiber is naturally immune to EMI because it carries light. It does not need grounding for that."
+    }
+  },
+  {
+    type: "single",
+    prompt: "Refer to the exhibit. A PC with the MAC address of 0800.069d.3841 attached to port Fa0/8 is sending data to a device that has the MAC address of 6400.6a5a.6821. What will the switch do first to handle the data transfer?",
+    exhibit:
+"SW_B1_F2# show mac-address-table\n               Mac Address Table\n-------------------------------------------\nVlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n   1    0001.42ee.4ae7    DYNAMIC     Fa0/4\n   1    6400.6a5a.6821    DYNAMIC     Fa0/6",
+    options: [
+      "The switch will add the address 0800.069d.3841 to the MAC address table.",
+      "The switch will add the address 6400.6151.6821 to the MAC address table.",
+      "The switch will send the frame to port Fa0/6.",
+      "The switch will flood the frame out all ports except port Fa0/8.",
+      "The switch will send the frame to ports Fa0/4 and Fa0/6."
+    ],
+    answer: 0,
+    why: "A switch always learns first: it reads the source MAC address of the incoming frame. 0800.069d.3841 is not in the table, so the switch adds it with port Fa0/8. Only after learning does it look up the destination (6400.6a5a.6821, found on Fa0/6) and forward the frame there.",
+    notes: {
+      1: "That address does not appear in the scenario, and a switch learns source addresses, never destination addresses.",
+      2: "Sending to Fa0/6 is correct as the second step, but the question asks what happens first. The switch learns the source address before forwarding.",
+      3: "Flooding is used only when the destination MAC is not in the table. Here 6400.6a5a.6821 is already known on Fa0/6.",
+      4: "Fa0/4 belongs to a different device. The frame is a unicast and goes only to the port of the destination."
+    }
+  },
+  {
+    type: "multi", pick: 2,
+    prompt: "What are two actions performed by a Cisco switch?",
+    options: [
+      "building a routing table that is based on the first IP address in the frame header",
+      "using the source MAC addresses of frames to build and maintain a MAC address table",
+      "forwarding frames with unknown destination IP addresses to the default gateway",
+      "utilizing the MAC address table to forward frames via the destination MAC address",
+      "examining the destination MAC address to add new entries to the MAC address table"
+    ],
+    answer: [1, 3],
+    why: "A Layer 2 switch learns from the source MAC address of each frame and forwards using the destination MAC address, consulting its MAC address table.",
+    notes: {
+      0: "Building routing tables from IP addresses is the job of a router, not a switch.",
+      2: "Sending traffic with unknown destination IPs to a default gateway is a host/router behavior. A switch works with MAC addresses, not IP addresses.",
+      4: "Entries are learned from the source MAC address, not the destination MAC address."
+    }
+  },
+  {
+    type: "single",
+    prompt: "Which information does a switch use to populate the MAC address table?",
+    options: [
+      "the destination MAC address and the incoming port",
+      "the destination MAC address and the outgoing port",
+      "the source and destination MAC addresses and the incoming port",
+      "the source and destination MAC addresses and the outgoing port",
+      "the source MAC address and the incoming port",
+      "the source MAC address and the outgoing port"
+    ],
+    answer: 4,
+    why: "When a frame arrives, the switch records the frame's source MAC address together with the port it arrived on. That tells it which port leads to that device.",
+    notes: {
+      0: "The destination address is used to look up where to send the frame, not to learn entries.",
+      1: "Neither the destination address nor an outgoing port is used to learn entries.",
+      2: "Only the source address is recorded. The destination address is used for forwarding.",
+      3: "Only the source address is recorded, and the switch records the incoming port, not an outgoing port.",
+      5: "The source address is right, but the port recorded is the one the frame came in on (incoming), not the outgoing port."
+    }
+  },
+  {
+    type: "multi", pick: 3, mono: true,
+    prompt: "Consider the group of five IPv4 addresses with the subnet mask of 255.255.255.0. Select three of them that belong to the same logical network.",
+    options: ["172.16.45.35", "172.16.35.45", "172.16.45.12", "173.16.45.18", "172.16.45.56"],
+    answer: [0, 2, 4],
+    why: "With a mask of 255.255.255.0, the first three octets are the network portion. The addresses 172.16.45.35, 172.16.45.12, and 172.16.45.56 all share the network 172.16.45.0.",
+    notes: {
+      1: "172.16.35.45 is on network 172.16.35.0 (the third octet is 35, not 45).",
+      3: "173.16.45.18 is on network 173.16.45.0 (the first octet is 173, not 172)."
+    }
+  },
+  {
+    type: "multi", pick: 3, mono: true,
+    prompt: "What are the three ranges of IP addresses that are reserved for internal private use?",
+    options: ["10.0.0.0/8", "64.100.0.0/14", "127.16.0.0/12", "172.16.0.0/12", "192.31.7.0/24", "192.168.0.0/16"],
+    answer: [0, 3, 5],
+    why: "The three private IPv4 ranges (RFC 1918) are 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16.",
+    notes: {
+      1: "64.100.0.0/14 is a public range.",
+      2: "127.x.x.x is the loopback range. The private range is 172.16.0.0/12, so watch the first octet.",
+      4: "192.31.7.0/24 is a public range. The private 192 range is 192.168.0.0/16."
+    }
+  },
+  {
+    type: "single", mono: true,
+    prompt: "Which shortened address is an accurate representation of the IPv6 address 2001:0db8:0000:0000:ab00:0000:0000:0000?",
+    options: ["2001:db8:0:0:ab00::", "2001:db8::ab00::", "2001:db8:0:0:ab::", "2001:db8:0:ab00:0"],
+    answer: 0,
+    why: "First drop the leading zeros in each group: 2001:db8:0:0:ab00:0:0:0. Then replace one run of consecutive all-zero groups with a double colon. The trailing three zero groups become ::, giving 2001:db8:0:0:ab00::",
+    notes: {
+      1: "A double colon may be used only once in an address. This one uses it twice, so it is invalid.",
+      2: "This drops the trailing zeros of ab00, changing it to ab. Only leading zeros can be removed.",
+      3: "This has only five groups and no double colon, so it does not expand back to eight groups."
+    }
+  },
+  {
+    type: "single",
+    prompt: "What is one factor increasing the adoption of IPv6 network addresses?",
+    options: [
+      "IPv4 addresses cannot coexist with IPv6 addresses on the internet.",
+      "IoT adds millions of network-ready sensors that need IP addresses.",
+      "Devices communicate faster using IPv6 addresses than when using IPv4.",
+      "IPv4 will no longer be supported on mobile devices."
+    ],
+    answer: 1,
+    why: "IPv4 is running out of addresses, and the Internet of Things (IoT) is adding millions of devices that each need one. IPv6's very large address space solves that.",
+    notes: {
+      0: "IPv4 and IPv6 can coexist (dual-stack, tunneling, and translation all exist for that reason).",
+      2: "IPv6 addressing does not make devices communicate faster. Address space is the driver, not speed.",
+      3: "IPv4 is still supported on mobile devices."
+    }
+  },
+  {
+    type: "match",
+    prompt: "Three methods allow IPv6 and IPv4 to co-exist. Match each method with its description.",
+    items: [
+      "IPv6 packets are converted into IPv4 packets, and vice versa.",
+      "The IPv4 packet and IPv6 packets coexist in the same network.",
+      "The IPv6 packet is transported inside an IPv4 packet."
+    ],
+    choices: ["translation", "tunneling", "dual-stack"],
+    answer: [0, 2, 1],
+    why: "Dual-stack runs both protocols side by side, tunneling wraps IPv6 packets inside IPv4 packets, and translation converts between the two formats.",
+    itemNotes: [
+      "Translation (for example NAT64) converts IPv6 packets to IPv4 packets and back.",
+      "Dual-stack means devices and networks run IPv4 and IPv6 at the same time.",
+      "Tunneling encapsulates an IPv6 packet inside an IPv4 packet so it can cross an IPv4-only network."
+    ]
+  },
+  {
+    type: "single", mono: true,
+    prompt: "What is the valid most compressed format possible of the IPv6 address 2001:0DB8:0000:AB00:0000:0000:0000:1234?",
+    options: ["2001:DB8:0:AB00::1234", "2001:DB8:0:AB::1234", "2001:DB8::AB00::1234", "2001:DB8:0:AB:0:1234"],
+    answer: 0,
+    why: "Drop leading zeros: 2001:DB8:0:AB00:0:0:0:1234. Then replace the longest run of zero groups (the three in a row) with ::, giving 2001:DB8:0:AB00::1234. The single lone 0 group stays as 0.",
+    notes: {
+      1: "This removes the trailing zeros from AB00 (making it AB), which changes the value. Only leading zeros can be dropped.",
+      2: "A double colon may appear only once. This uses it twice, so it is invalid.",
+      3: "AB00 was changed to AB, and the zero groups were not compressed correctly, so this is not the same address."
+    }
+  }
+];
+
+/* ============================================================
+   APP
+   ============================================================ */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { const r=[...a]; for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]];} return r; };
+
+let state = { name:"", idx:0, answers:[], order:[], results:null, sendStatus:"idle" };
+
+function resetAttempt(){
+  state.idx = 0;
+  state.results = null;
+  state.sendStatus = "idle";
+  state.order = QUESTIONS.map(q => shuffle((q.type==="match" ? q.choices : q.options).map((_,i)=>i)));
+  state.answers = QUESTIONS.map(q => q.type==="single" ? null : q.type==="multi" ? [] : q.items.map(()=>-1));
+}
+
+function isAnswered(i){
+  const q = QUESTIONS[i], a = state.answers[i];
+  if(q.type==="single") return a !== null;
+  if(q.type==="multi") return a.length > 0;
+  return a.some(v => v !== -1);
+}
+
+/* ---------- grading ---------- */
+function isCorrect(q, a){
+  if(q.type==="single") return a === q.answer;
+  if(q.type==="multi")  return a.length === q.answer.length && q.answer.every(x => a.includes(x));
+  return q.answer.every((c,i) => a[i] === c);
+}
+function describeAnswer(q, a){            // returns array of strings
+  if(q.type==="single") return a===null ? ["(no answer)"] : [q.options[a]];
+  if(q.type==="multi")  return a.length ? a.map(i => q.options[i]) : ["(no answer)"];
+  return q.items.map((it,i) => it + "  \u2192  " + (a[i]===-1 ? "(no answer)" : q.choices[a[i]]));
+}
+function describeCorrect(q){
+  if(q.type==="single") return [q.options[q.answer]];
+  if(q.type==="multi")  return q.answer.map(i => q.options[i]);
+  return q.items.map((it,i) => it + "  \u2192  " + q.choices[q.answer[i]]);
+}
+
+/* ---------- screens ---------- */
+function renderStart(msg=""){
+  app.innerHTML = `
+    <section class="card start">
+      <h1>${esc(CONFIG.QUIZ_TITLE)}</h1>
+      <p>${QUESTIONS.length} questions on network fundamentals, the TCP/IP model, switching, and IP addressing. When you finish, you will see a review explaining why each answer was right or wrong, and your results will be sent to your instructor.</p>
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="name" value="${esc(state.name)}" placeholder="First and last name">
+      <p class="err" id="err" role="alert">${esc(msg)}</p>
+      <button class="btn" id="go">Start quiz</button>
+    </section>`;
+  const input = document.getElementById("name");
+  const go = () => {
+    const v = input.value.trim();
+    if(v.length < 2){ renderStart("Enter your name to begin."); document.getElementById("name").focus(); return; }
+    state.name = v; resetAttempt(); renderQuestion();
+  };
+  document.getElementById("go").onclick = go;
+  input.addEventListener("keydown", e => { if(e.key==="Enter") go(); });
+  input.focus();
+}
+
+function portsHTML(){
+  return `<ol class="ports" aria-label="Question navigator">` +
+    QUESTIONS.map((_,i) => {
+      const cls = ["port", isAnswered(i)?"done":"", i===state.idx?"cur":""].join(" ");
+      return `<li><button class="${cls}" data-go="${i}" aria-label="Question ${i+1}${isAnswered(i)?", answered":""}"${i===state.idx?' aria-current="step"':""}>${i+1}</button></li>`;
+    }).join("") + `</ol>`;
+}
+
+function renderQuestion(){
+  const i = state.idx, q = QUESTIONS[i], a = state.answers[i];
+  const answeredCount = QUESTIONS.filter((_,k)=>isAnswered(k)).length;
+  let hint = q.type==="single" ? "Choose one answer." : q.type==="multi" ? `Choose ${q.pick}.` : "Pick a match for every item.";
+  let body = "";
+  if(q.exhibit) body += `<pre class="exhibit">${esc(q.exhibit)}</pre>`;
+
+  if(q.type==="single" || q.type==="multi"){
+    const t = q.type==="single" ? "radio" : "checkbox";
+    body += `<fieldset><legend class="sr">Answer choices</legend>` +
+      state.order[i].map(k => {
+        const checked = q.type==="single" ? a===k : a.includes(k);
+        return `<label class="opt"><input type="${t}" name="q${i}" value="${k}" ${checked?"checked":""}><span class="${q.mono?"mono":""}">${esc(q.options[k])}</span></label>`;
+      }).join("") + `</fieldset>`;
+  } else {
+    body += q.items.map((it,r) => `
+      <div class="pair">
+        <label for="m${r}">${esc(it)}</label>
+        <select id="m${r}" data-row="${r}">
+          <option value="-1">Choose\u2026</option>
+          ${state.order[i].map(k => `<option value="${k}" ${a[r]===k?"selected":""}>${esc(q.choices[k])}</option>`).join("")}
+        </select>
+      </div>`).join("");
+  }
+
+  const last = i === QUESTIONS.length-1;
+  app.innerHTML = `
+    <section class="card">
+      ${portsHTML()}
+      <div class="meta"><span>Question ${i+1} of ${QUESTIONS.length}</span><span>${answeredCount} answered \u00b7 ${esc(state.name)}</span></div>
+      <h2 class="q-prompt">${esc(q.prompt)}</h2>
+      <p class="hint">${hint}</p>
+      ${body}
+      <div class="nav">
+        <button class="btn ghost" id="back" ${i===0?"disabled":""}>Back</button>
+        <button class="btn" id="next">${last?"Finish quiz":"Next"}</button>
+      </div>
+    </section>`;
+
+  /* wiring */
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { state.idx = +b.dataset.go; renderQuestion(); });
+  document.getElementById("back").onclick = () => { state.idx--; renderQuestion(); };
+  document.getElementById("next").onclick = () => last ? finish() : (state.idx++, renderQuestion());
+
+  if(q.type==="single"){
+    app.querySelectorAll("input[type=radio]").forEach(el => el.onchange = () => { state.answers[i] = +el.value; refreshPorts(); });
+  } else if(q.type==="multi"){
+    app.querySelectorAll("input[type=checkbox]").forEach(el => el.onchange = () => {
+      const picked = [...app.querySelectorAll("input[type=checkbox]:checked")].map(x => +x.value);
+      if(picked.length > q.pick){ el.checked = false; return; }
+      state.answers[i] = picked; refreshPorts();
+    });
+  } else {
+    app.querySelectorAll("select").forEach(el => el.onchange = () => { state.answers[i][+el.dataset.row] = +el.value; refreshPorts(); });
+  }
+}
+function refreshPorts(){
+  app.querySelectorAll("[data-go]").forEach(b => {
+    const k = +b.dataset.go;
+    b.classList.toggle("done", isAnswered(k));
+  });
+  const m = app.querySelector(".meta span:last-child");
+  if(m) m.textContent = `${QUESTIONS.filter((_,k)=>isAnswered(k)).length} answered \u00b7 ${state.name}`;
+}
+
+/* ---------- finish + results ---------- */
+function finish(){
+  const unanswered = QUESTIONS.map((_,k)=>k).filter(k => !isAnswered(k));
+  if(unanswered.length){
+    const list = unanswered.map(k=>k+1).join(", ");
+    if(!confirm(`You have not answered question${unanswered.length>1?"s":""} ${list}. Finish anyway?`)) return;
+  }
+  const detail = QUESTIONS.map((q,k) => ({ q, a: state.answers[k], ok: isCorrect(q, state.answers[k]) }));
+  const score = detail.filter(d => d.ok).length;
+  state.results = { detail, score, total: QUESTIONS.length, when: new Date() };
+  renderResults();
+  sendResults();
+}
+
+function reviewItem(d, n){
+  const { q, a, ok } = d;
+  let explain = "";
+
+  if(!ok){
+    if(q.type==="single" && a!==null && q.notes && q.notes[a]){
+      explain += `<p><b class="bad-t">Why your answer was wrong:</b> ${esc(q.notes[a])}</p>`;
+    } else if(q.type==="multi"){
+      const wrongPicks = a.filter(x => !q.answer.includes(x));
+      const missed = q.answer.filter(x => !a.includes(x));
+      wrongPicks.forEach(x => { if(q.notes && q.notes[x]) explain += `<p><b class="bad-t">\u201c${esc(q.options[x])}\u201d is not correct:</b> ${esc(q.notes[x])}</p>`; });
+      if(missed.length) explain += `<p><b class="bad-t">You missed:</b> ${missed.map(x => esc(q.options[x])).join("; ")}</p>`;
+      if(a.length && a.length < q.pick && !wrongPicks.length) explain += `<p>You selected fewer answers than the question asked for.</p>`;
+    } else if(q.type==="match"){
+      q.items.forEach((it,r) => {
+        if(a[r] !== q.answer[r]) explain += `<p><b class="bad-t">${esc(it)}:</b> ${esc(q.itemNotes[r])}</p>`;
+      });
+    }
+  }
+  explain += `<p><b>${ok ? "Why this is right:" : "The right idea:"}</b> ${esc(q.why)}</p>`;
+
+  const li = arr => `<ul>${arr.map(x => `<li class="${q.mono?"mono":""}">${esc(x)}</li>`).join("")}</ul>`;
+  return `
+    <article class="item ${ok?"ok":"no"}">
+      <div class="verdict">${ok ? "Question "+n+" \u2013 Correct" : "Question "+n+" \u2013 Incorrect"}</div>
+      <h3>${esc(q.prompt)}</h3>
+      ${q.exhibit ? `<pre class="exhibit">${esc(q.exhibit)}</pre>` : ""}
+      <div class="row"><span class="k">Your answer</span>${li(describeAnswer(q,a))}</div>
+      ${ok ? "" : `<div class="row"><span class="k">Correct answer</span>${li(describeCorrect(q))}</div>`}
+      <div class="why">${explain}</div>
+    </article>`;
+}
+
+function renderResults(){
+  const r = state.results, pct = Math.round(100*r.score/r.total);
+  app.innerHTML = `
+    <section class="card">
+      <h1>${esc(state.name)}, here are your results</h1>
+      <div class="score"><b>${r.score} / ${r.total}</b><span>${pct}% correct</span></div>
+      <ol class="ports" aria-label="Results by question">
+        ${r.detail.map((d,i)=>`<li><a class="port ${d.ok?"ok":"no"}" href="#rq${i+1}" style="display:grid;place-items:center;text-decoration:none" aria-label="Question ${i+1} ${d.ok?"correct":"incorrect"}">${i+1}</a></li>`).join("")}
+      </ol>
+      <div id="status"></div>
+      <div class="actions"><button class="btn ghost" id="retake">Retake quiz</button></div>
+    </section>
+    <div class="review">
+      ${r.detail.map((d,i)=>`<div id="rq${i+1}">${reviewItem(d,i+1)}</div>`).join("")}
+    </div>`;
+  document.getElementById("retake").onclick = () => { resetAttempt(); renderQuestion(); window.scrollTo(0,0); };
+  renderStatus();
+}
+
+/* ---------- emailing results ---------- */
+function buildEmailBody(){
+  const r = state.results;
+  const lines = [
+    CONFIG.QUIZ_TITLE,
+    "Name: " + state.name,
+    "Date: " + r.when.toLocaleString(),
+    `Score: ${r.score}/${r.total} (${Math.round(100*r.score/r.total)}%)`,
+    ""
+  ];
+  r.detail.forEach((d,i) => {
+    lines.push(`Q${i+1} - ${d.ok ? "CORRECT" : "INCORRECT"}`);
+    lines.push("Question: " + d.q.prompt);
+    lines.push("Student answer: " + describeAnswer(d.q, d.a).join(" | "));
+    if(!d.ok) lines.push("Correct answer: " + describeCorrect(d.q).join(" | "));
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+function mailtoLink(){
+  const r = state.results;
+  const missed = r.detail.map((d,i)=>d.ok?null:i+1).filter(Boolean);
+  const body = `${CONFIG.QUIZ_TITLE}\nName: ${state.name}\nScore: ${r.score}/${r.total}\nMissed questions: ${missed.length?missed.join(", "):"none"}`;
+  return `mailto:${CONFIG.RECIPIENT}?subject=${encodeURIComponent("Quiz result: "+state.name+" "+r.score+"/"+r.total)}&body=${encodeURIComponent(body)}`;
+}
+function renderStatus(){
+  const el = document.getElementById("status"); if(!el) return;
+  const s = state.sendStatus;
+  if(s==="sending") el.innerHTML = `<div class="status">Sending your results to your instructor\u2026</div>`;
+  else if(s==="sent") el.innerHTML = `<div class="status ok">Your results were emailed to your instructor.</div>`;
+  else if(s==="failed" || s==="unconfigured") el.innerHTML = `
+      <div class="status bad">${s==="unconfigured" ? "Email sending is not set up yet." : "Your results could not be sent automatically."}
+        <a href="${mailtoLink()}">Email your score instead</a>${s==="failed" ? ` or <a href="#" id="retry">try again</a>` : ""}.</div>`;
+  const retry = document.getElementById("retry");
+  if(retry) retry.onclick = e => { e.preventDefault(); sendResults(); };
+}
+async function sendResults(){
+  if(!CONFIG.WEB3FORMS_KEY || CONFIG.WEB3FORMS_KEY.startsWith("YOUR_")){ state.sendStatus="unconfigured"; renderStatus(); return; }
+  const r = state.results;
+  state.sendStatus = "sending"; renderStatus();
+  try{
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Accept":"application/json" },
+      body: JSON.stringify({
+        access_key: CONFIG.WEB3FORMS_KEY,
+        subject: `Quiz result: ${state.name} - ${r.score}/${r.total}`,
+        from_name: "Networking Quiz",
+        name: state.name,
+        score: `${r.score}/${r.total}`,
+        message: buildEmailBody()
+      })
+    });
+    const data = await res.json();
+    state.sendStatus = data.success ? "sent" : "failed";
+  }catch(e){ state.sendStatus = "failed"; }
+  renderStatus();
+}
+
+renderStart();
+</script>
+</body>
+</html>
